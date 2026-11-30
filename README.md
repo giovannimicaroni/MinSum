@@ -86,6 +86,41 @@ runner at it with `verification_embedding.python` (see below).
   to `~/.insightface/models`. On machines without internet, download these
   beforehand (for InsightFace, pass the pack folder as `model_root`).
 
+### Getting the FairFace model
+
+The FairFace clustering embedding (02b) uses the penultimate layer (512-d) of the
+FairFace ResNet-34 classifier, so it needs the pretrained FairFace checkpoint.
+The weights are not bundled with this repository.
+
+- FairFace project on GitHub: [FairFace](https://github.com/dchen236/FairFace)
+- Direct model download: [ResNet34 FairFace](https://drive.google.com/file/d/11F2DFutT5riMYw8CVpi1BrBEjTJ0YCB6/view?usp=sharing)
+
+1. Download the model from the link above. The checkpoint used in our
+   experiments is `res34_fair_align_multi_7_20190809.pt` (ResNet-34, trained on
+   aligned faces, 7 race classes).
+2. Save it somewhere stable, for example:
+
+   ```text
+   {project_root}/models/fairface/res34_fair_align_multi_7_20190809.pt
+   ```
+
+3. Point the pipeline at it, either in the config:
+
+   ```yaml
+   clustering_embedding:
+     extractor: fairface
+     fairface:
+       weights_path: /path/to/models/fairface/res34_fair_align_multi_7_20190809.pt
+   ```
+
+   or, when running the step on its own, with
+   `--weights-path /path/to/res34_fair_align_multi_7_20190809.pt`.
+
+The extractor builds a torchvision ResNet-34 with an 18-output head (the
+FairFace race + gender + age outputs), loads the checkpoint (stripping any
+`module.` prefix left by `DataParallel`), and drops the final layer. It needs
+the `torch` extra (`uv sync --extra torch`).
+
 ## Running the full pipeline
 
 1. Copy the config and edit the copy:
